@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechScreen AI - Reparo de Placas</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-body: #0f172a; 
+            --bg-chat: #ffffff;
+            --bot-msg: #f1f5f9;
+            --user-msg: #2563eb;
+            --text-main: #1e293b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            background-color: var(--bg-body); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            padding: 10px;
+        }
+
+        #chat-container { 
+            width: 100%; 
+            max-width: 450px; 
+            height: 90vh; 
+            background: var(--bg-chat); 
+            border-radius: 24px; 
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-back:hover { background: rgba(255,255,255,0.3); }
+
+        #chat-window { 
+            flex: 1; 
+            padding: 20px; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+            background: #fcfcfc;
+        }
+
+        .message { 
+            padding: 12px 16px; 
+            border-radius: 18px; 
+            max-width: 85%; 
+            font-size: 14px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .bot { background: var(--bot-msg); color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 4px; }
+        .user { background: var(--user-msg); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        .typing { 
+            font-size: 12px; 
+            color: #64748b; 
+            margin: 0 20px 10px; 
+            display: none; 
+        }
+
+        #input-area { 
+            display: flex; 
+            padding: 15px; 
+            background: #fff; 
+            border-top: 1px solid #f1f5f9;
+            gap: 10px;
+        }
+
+        input { 
+            flex: 1; 
+            padding: 12px; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 12px; 
+            outline: none; 
+            font-size: 14px;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        .btn-send { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 0 20px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 600;
+        }
+
+        /* Tabela de Preços para Placas */
+        .price-list { margin-top: 10px; width: 100%; }
+        .price-item { 
+            background: white; 
+            margin: 5px 0; 
+            padding: 10px; 
+            border-radius: 10px; 
+            display: flex; 
+            justify-content: space-between;
+            border: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <div class="chat-header">
+        <a href="index.html" class="btn-back">← Voltar</a>
+        <span>TechScreen Board Repair</span>
+        <div style="width: 65px;"></div> 
+    </div>
+
+    <div id="chat-window"></div>
+
+    <div id="typing-indicator" class="typing">Analisando circuito...</div>
+
+    <div id="input-area">
+        <input type="text" id="user-input" placeholder="Ex: Quanto custa reparo de placa?" autocomplete="off">
+        <button class="btn-send" onclick="sendMessage()">Enviar</button>
+    </div>
+</div>
+
+<script>
+    const chatWindow = document.getElementById('chat-window');
+    const userInput = document.getElementById('user-input');
+    const typingIndicator = document.getElementById('typing-indicator');
+
+    const tabelaPlacas = `
+        <b>Orçamentos base para Reparo Avançado:</b>
+        <div class="price-list">
+            <div class="price-item"><span>⚡ Curto / Não liga</span> <b>R$ 250+</b></div>
+            <div class="price-item"><span>💧 Desoxidação Avançada</span> <b>R$ 150+</b></div>
+            <div class="price-item"><span>🔋 Falha de Carga (IC)</span> <b>R$ 300+</b></div>
+            <div class="price-item"><span>🛠️ Reballing / Memória</span> <b>R$ 450+</b></div>
+            <div class="price-item"><span>🆔 Face ID / Touch ID</span> <b>R$ 350+</b></div>
+        </div>
+        <br>
+        <small style="color: #64748b; display: block;">*Valores dependem da complexidade e disponibilidade de componentes.</small>
+    `;
+
+    function addMessage(text, sender) {
+        const div = document.createElement('div');
+        div.classList.add('message', sender);
+        div.innerHTML = text;
+        chatWindow.appendChild(div);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        addMessage(text, 'user');
+        userInput.value = "";
+        
+        typingIndicator.style.display = "block";
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        setTimeout(() => {
+            typingIndicator.style.display = "none";
+            const msgLow = text.toLowerCase();
+
+            // Lógica para reparo de placa
+            if (msgLow.match(/(preço|valor|quanto|custo|placa|liga|curto|molhou|carrega)/)) {
+                addMessage("Reparos de placa exigem análise microscópica, mas aqui estão nossos preços iniciais para serviços comuns:", 'bot');
+                setTimeout(() => addMessage(tabelaPlacas, 'bot'), 400);
+            } else if (msgLow.match(/(oi|olá|bom dia|boa tarde|boa noite)/)) {
+                addMessage("Olá! Sou o especialista em microsoldagem da TechScreen. Seu aparelho parou de ligar ou apresenta alguma falha crônica?", 'bot');
+            } else {
+                addMessage("Não captei o defeito. Se for <b>falha na placa</b>, digite 'preço placa'. Caso precise falar com um técnico agora, é só avisar!", 'bot');
+            }
+        }, 1200);
+    }
+
+    window.onload = () => {
+        addMessage("Olá! 👋 Somos especialistas em <b>Reparo Avançado de Placas</b>. O que está acontecendo com seu aparelho?", 'bot');
+    };
+
+    userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMessage(); });
+</script>
+
+</body>
+</html>

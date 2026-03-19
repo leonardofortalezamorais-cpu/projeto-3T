@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechBot OS - Suporte Avançado</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #007aff;
+            --bg-gradient: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            --glass: rgba(255, 255, 255, 0.95);
+            --user-bubble: #007aff;
+            --bot-bubble: #f1f5f9;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body {
+            background: var(--bg-gradient);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .back-nav {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            z-index: 1000;
+            text-decoration: none;
+            color: white;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        .back-nav:hover { background: rgba(255,255,255,0.2); transform: translateX(-5px); }
+
+        .app-window {
+            width: 90%;
+            max-width: 950px;
+            height: 85vh;
+            background: var(--glass);
+            border-radius: 24px;
+            display: flex;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            animation: windowOpen 0.5s ease-out;
+        }
+
+        @keyframes windowOpen {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #f8fafc;
+            border-right: 1px solid #e2e8f0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .bot-avatar {
+            width: 90px; height: 90px;
+            background: white;
+            border-radius: 22px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 45px; margin-bottom: 20px;
+            border: 2px solid var(--primary);
+        }
+
+        .chat-main { flex: 1; display: flex; flex-direction: column; background: white; }
+
+        .chat-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            scroll-behavior: smooth;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .msg {
+            max-width: 80%;
+            padding: 14px 20px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.5;
+            position: relative;
+            animation: msgPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+
+        @keyframes msgPop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .bot { align-self: flex-start; background: var(--bot-bubble); color: #334155; border-bottom-left-radius: 4px; }
+        .user { align-self: flex-end; background: var(--user-bubble); color: white; border-bottom-right-radius: 4px; }
+
+        .typing { font-style: italic; font-size: 13px; color: #94a3b8; margin-bottom: 10px; display: none; }
+
+        .input-bar { padding: 25px; background: #f8fafc; display: flex; gap: 15px; border-top: 1px solid #e2e8f0; }
+        .input-bar input {
+            flex: 1; padding: 16px 25px; border: 2px solid #e2e8f0; border-radius: 15px;
+            outline: none; transition: 0.3s; font-size: 15px;
+        }
+        .input-bar input:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 4px rgba(0,122,255,0.1); }
+
+        .send-btn {
+            background: var(--primary); color: white; border: none;
+            width: 55px; border-radius: 15px; cursor: pointer; transition: 0.3s;
+        }
+        .send-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+        .page-exit { filter: blur(20px); opacity: 0; transform: scale(1.1); }
+    </style>
+</head>
+<body>
+
+<a href="#" class="back-nav" onclick="exitPage(event)">
+    <i class="fa-solid fa-house"></i>
+    <span>Sair do Suporte</span>
+</a>
+
+<div class="app-window">
+    <aside class="sidebar">
+        <div class="bot-avatar">🤖</div>
+        <h3>TechBot Pro</h3>
+        <p style="color: #64748b; font-size: 13px; margin-top: 8px;">Especialista em Hardware & Software</p>
+        <div style="margin-top: 30px; text-align: left; width: 100%; padding: 0 10px;">
+            <p style="font-size: 11px; font-weight: bold; color: #94a3b8; text-transform: uppercase;">Status do Sistema</p>
+            <div style="margin-top: 10px; height: 6px; background: #e2e8f0; border-radius: 10px;">
+                <div id="progress" style="width: 20%; height: 100%; background: var(--primary); border-radius: 10px; transition: 1s;"></div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="chat-main">
+        <header class="chat-header">
+            <div>
+                <span style="font-weight: 700; color: #1e293b; display: block;">Sessão de Diagnóstico</span>
+                <span style="color: #22c55e; font-size: 12px;"><i class="fa-solid fa-circle fa-beat"></i> Online e ouvindo</span>
+            </div>
+        </header>
+
+        <div class="messages-container" id="chatDisplay">
+            <div class="msg bot">
+                Olá! Sou o TechBot. Notei que você iniciou um chamado. Para eu ser preciso, me diga: o que está acontecendo com seu dispositivo agora?
+            </div>
+        </div>
+        
+        <div id="typingIndicator" class="typing" style="padding-left: 30px;">TechBot está analisando...</div>
+
+        <div class="input-bar">
+            <input type="text" id="userInput" placeholder="Descreva o problema detalhadamente..." autofocus>
+            <button class="send-btn" onclick="processChat()">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </main>
+</div>
+
+<script>
+    const display = document.getElementById('chatDisplay');
+    const input = document.getElementById('userInput');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const progressBar = document.getElementById('progress');
+
+    // SISTEMA DE ESTADO (Para conversas inteligentes)
+    let context = {
+        topic: null,
+        step: 0,
+        userName: ""
+    };
+
+    const techDatabase = {
+        lento: {
+            questions: [
+                "Isso acontece logo ao ligar ou depois de abrir algum jogo/programa pesado?",
+                "Entendi. Você já verificou se o Disco está em 100% no Gerenciador de Tarefas (Ctrl+Shift+Esc)?",
+                "Certo. Recomendo desabilitar programas de inicialização automática. Quer que eu te ensine como fazer?"
+            ],
+            tips: "Limpeza de arquivos temporários (%temp%) costuma liberar muita performance."
+        },
+        energia: {
+            questions: [
+                "O aparelho chega a dar algum sinal de luz ou está completamente 'morto'?",
+                "Pode ser o carregador ou a fonte. Você já tentou ligar em uma tomada diferente?",
+                "Se for notebook, tente remover a bateria e ligar direto no cabo. O que acontece?"
+            ],
+            tips: "Fontes genéricas costumam causar instabilidade de energia."
+        },
+        video: {
+            questions: [
+                "A tela fica preta ou você vê listras e cores estranhas?",
+                "Isso parece ser erro de driver ou memória RAM. Você ouviu algum bipe ao ligar?",
+                "Tente conectar um cabo HDMI em uma TV para ver se a imagem aparece lá."
+            ],
+            tips: "Limpar os contatos da memória RAM com uma borracha costuma resolver 70% dos casos."
+        }
+    };
+
+    async function processChat() {
+        const text = input.value.trim();
+        if(!text) return;
+
+        addMsg(text, 'user');
+        input.value = "";
+        
+        // Ativa indicador de digitação
+        typingIndicator.style.display = "block";
+        display.scrollTop = display.scrollHeight;
+
+        // Simula tempo de resposta humano/IA
+        await new Promise(res => setTimeout(res, 1500));
+        typingIndicator.style.display = "none";
+
+        const response = getSmartResponse(text.toLowerCase());
+        addMsg(response.text, 'bot');
+
+        if(response.hint) {
+            await new Promise(res => setTimeout(res, 1000));
+            addMsg(`💡 Dica Técnica: ${response.hint}`, 'bot');
+        }
+    }
+
+    function getSmartResponse(text) {
+        // Detecta novo tópico
+        if (!context.topic) {
+            if (text.includes("lento") || text.includes("travando")) context.topic = "lento";
+            else if (text.includes("liga") || text.includes("energia") || text.includes("morreu")) context.topic = "energia";
+            else if (text.includes("tela") || text.includes("imagem") || text.includes("vídeo")) context.topic = "video";
+        }
+
+        // Se encontrou um tópico, segue o fluxo de perguntas
+        if (context.topic) {
+            const flow = techDatabase[context.topic];
+            const currentQuestion = flow.questions[context.step];
+            
+            context.step++;
+            updateProgress(context.step * 33);
+
+            if (currentQuestion) {
+                return { text: currentQuestion, hint: context.step === 1 ? flow.tips : null };
+            } else {
+                context.topic = null; // Reseta após o fim do fluxo
+                context.step = 0;
+                return { text: "Com base nessas informações, parece ser um caso para manutenção física ou formatação. Posso te ajudar com mais alguma coisa?" };
+            }
+        }
+
+        // Respostas Genéricas de fallback (Conversa mais natural)
+        if (text.includes("obrigado") || text.includes("vlw")) return { text: "Por nada! Estou aqui para manter seu sistema rodando liso. Mais algum problema?" };
+        if (text.includes("oi") || text.includes("olá")) return { text: "Olá! Como posso ajudar na saúde do seu computador hoje?" };
+
+        return { 
+            text: "Não entendi perfeitamente, mas estou curioso. Isso começou após alguma atualização ou queda de energia?",
+            hint: "Tente usar palavras como 'travando', 'não liga' ou 'tela preta'."
+        };
+    }
+
+    function addMsg(text, type) {
+        const div = document.createElement('div');
+        div.className = `msg ${type}`;
+        div.innerText = text;
+        display.appendChild(div);
+        display.scrollTop = display.scrollHeight;
+    }
+
+    function updateProgress(val) {
+        progressBar.style.width = val + "%";
+    }
+
+    function exitPage(e) {
+        e.preventDefault();
+        document.body.classList.add('page-exit');
+        setTimeout(() => { window.location.href = 'index.html'; }, 600);
+    }
+
+    input.addEventListener('keypress', (e) => { if(e.key === 'Enter') processChat(); });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechFix AI | Assistência Especializada</title>
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --accent: #3a7bd5;
+            --bg-dark: #0f172a;
+            --glass: rgba(255, 255, 255, 0.05);
+            --text: #f8fafc;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text);
+        }
+
+        #chat-container {
+            width: 100%;
+            max-width: 480px;
+            height: 90vh;
+            max-height: 700px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            margin: 15px;
+            position: relative;
+        }
+
+        /* --- BOTÃO VOLTAR --- */
+        .btn-voltar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.3s;
+            z-index: 10;
+            opacity: 0.8;
+        }
+
+        .btn-voltar:hover {
+            opacity: 1;
+            transform: translateX(-3px);
+        }
+
+        .header {
+            padding: 35px 25px 20px; /* Aumentei o padding superior por causa do botão */
+            background: rgba(0, 0, 0, 0.3);
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .header h2 { 
+            margin: 0; 
+            font-size: 1.3rem; 
+            color: var(--primary); 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+        }
+
+        .header p { 
+            margin: 8px 0 0; 
+            font-size: 0.8rem; 
+            opacity: 0.6; 
+        }
+
+        #chat-window {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) transparent;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bot {
+            align-self: flex-start;
+            background: #1e293b;
+            color: #e2e8f0;
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(0, 210, 255, 0.15);
+        }
+
+        .user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--accent), #1d4ed8);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 4px 12px rgba(58, 123, 213, 0.3);
+        }
+
+        .typing-indicator {
+            font-size: 0.8rem;
+            color: var(--primary);
+            padding: 0 20px 15px;
+            display: none;
+            font-style: italic;
+        }
+
+        #input-area {
+            padding: 20px;
+            display: flex;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 14px 20px;
+            border-radius: 15px;
+            color: white;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 4px rgba(0, 210, 255, 0.1);
+        }
+
+        #send-btn {
+            background: var(--primary);
+            border: none;
+            padding: 0 20px;
+            border-radius: 15px;
+            color: #0f172a;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #send-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 210, 255, 0.4);
+        }
+
+        #chat-window::-webkit-scrollbar { width: 4px; }
+        #chat-window::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+        @media screen and (max-width: 600px) {
+            #chat-container { width: 95%; height: 95vh; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <a href="index.html" class="btn-voltar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Voltar
+    </a>
+
+    <div class="header">
+        <h2>TechFix Pro AI</h2>
+        <p>Status: Online • Especialista em Sistemas</p>
+    </div>
+    
+    <div id="chat-window">
+        <div class="message bot">
+            Olá! Sou o TechFix AI. ⚡<br><br>
+            Notei que seu computador pode estar precisando de atenção. Posso te ajudar com <b>orçamentos de formatação</b>, resolver <b>lentidão</b> ou garantir seu <b>backup</b>. Como posso começar?
+        </div>
+    </div>
+
+    <div id="typing" class="typing-indicator">O assistente está processando...</div>
+
+    <div id="input-area">
+        <input type="text" id="user-input" placeholder="Ex: Quanto custa a formatação?" autofocus>
+        <button id="send-btn">Enviar</button>
+    </div>
+</div>
+
+<script>
+    const chatWindow = document.getElementById('chat-window');
+    const userInput = document.getElementById('user-input');
+    const typing = document.getElementById('typing');
+    const sendBtn = document.getElementById('send-btn');
+
+    const responses = [
+        {
+            keywords: /formatar|preço|quanto|valor|custo/i,
+            answer: "<b>Plano de Formatação Profissional:</b><br><br>✅ Instalação Win 10/11 Original<br>✅ Backup de Segurança (até 50GB)<br>✅ Pack de Softwares Essenciais<br>✅ Otimização de BIOS/Drivers<br><br>💰 <b>Apenas R$ 150,00</b>. Quer agendar para hoje?"
+        },
+        {
+            keywords: /lento|travando|demora|lentidão|ruim/i,
+            answer: "Isso geralmente ocorre por fragmentação de disco ou processos desnecessários no boot. Nossa <b>Otimização de Performance</b> resolve isso! Em muitos casos, uma formatação limpa devolve a velocidade original de fábrica. Gostaria de um diagnóstico?"
+        },
+        {
+            keywords: /backup|arquivos|fotos|perder|salvar/i,
+            answer: "Segurança em primeiro lugar! 🛡️ Realizamos o backup em ambiente isolado antes de formatar. Garantimos a integridade de todos os seus documentos e fotos. Quantos GB você precisa salvar?"
+        }
+    ];
+
+    function addMessage(text, side) {
+        const msg = document.createElement('div');
+        msg.className = `message ${side}`;
+        msg.innerHTML = text;
+        chatWindow.appendChild(msg);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function processAI() {
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        addMessage(text, 'user');
+        userInput.value = '';
+        typing.style.display = 'block';
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        setTimeout(() => {
+            typing.style.display = 'none';
+            
+            const match = responses.find(r => r.keywords.test(text));
+            
+            if (match) {
+                addMessage(match.answer, 'bot');
+            } else {
+                addMessage("Entendi! Para esse caso específico, recomendo nossa <b>Consultoria Técnica</b>. Posso te passar os valores da formatação completa e otimização?", 'bot');
+            }
+        }, 1200);
+    }
+
+    sendBtn.addEventListener('click', processAI);
+    userInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') processAI(); });
+</script>
+
+</body>
+</html>

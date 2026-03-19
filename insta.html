@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechPoint - InstaClone & Suporte</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #fafafa;
+            --border-color: #dbdbdb;
+            --text-dark: #262626;
+            --heart-red: #ed4956;
+            --insta-blue: #0095f6;
+            --whatsapp-green: #25d366;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* --- ANIMAÇÕES --- */
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .page-exit { animation: exitAnim 0.6s ease-in-out forwards; }
+        @keyframes exitAnim { 100% { opacity: 0; transform: scale(0.9); filter: blur(10px); } }
+
+        /* --- VOLTAR --- */
+        .back-home {
+            position: fixed; top: 18px; left: 20px; z-index: 101;
+            text-decoration: none; color: var(--text-dark);
+            display: flex; align-items: center; gap: 8px;
+            font-weight: 600; transition: 0.3s;
+        }
+        .back-home:hover { transform: translateX(-5px); color: var(--insta-blue); }
+
+        nav {
+            background: white; border-bottom: 1px solid var(--border-color);
+            width: 100%; height: 60px; display: flex; justify-content: center;
+            position: fixed; top: 0; z-index: 100;
+        }
+        .nav-container { width: 100%; max-width: 935px; display: flex; justify-content: center; align-items: center; }
+        .logo { font-size: 26px; font-weight: bold; font-family: 'Grand Hotel', cursive, sans-serif; letter-spacing: 1px; }
+
+        main { margin-top: 80px; width: 100%; max-width: 470px; padding-bottom: 50px; animation: slideIn 0.5s ease-out; }
+
+        .post { background: white; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 25px; overflow: hidden; }
+        .post-header { display: flex; align-items: center; padding: 12px; gap: 10px; }
+        .avatar { width: 32px; height: 32px; background: linear-gradient(45deg, #f09433, #bc1888); border-radius: 50%; padding: 2px; }
+        .avatar-inner { width: 100%; height: 100%; background: #ddd; border-radius: 50%; border: 2px solid white; background-image: url('https://i.pravatar.cc/150?u=techpoint'); background-size: cover; }
+
+        .post-img-container { position: relative; width: 100%; cursor: pointer; }
+        .post-img { width: 100%; display: block; transition: transform 0.5s; }
+        .post-img-container:active .post-img { transform: scale(0.98); }
+
+        .post-actions { padding: 12px; display: flex; gap: 16px; font-size: 24px; }
+        .post-actions i { cursor: pointer; transition: 0.2s; }
+        .post-actions i:hover { opacity: 0.6; }
+        .fa-heart.liked { color: var(--heart-red); animation: pulse 0.3s; }
+        @keyframes pulse { 50% { transform: scale(1.3); } }
+
+        .likes-count { padding: 0 12px; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+        .caption-container { padding: 0 12px 10px; font-size: 14px; }
+        .critica-tag { color: #00376b; font-size: 12px; margin-top: 5px; display: block; }
+
+        .comments-list { padding: 0 12px 10px; font-size: 14px; max-height: 150px; overflow-y: auto; }
+        .comment-item { margin-bottom: 5px; animation: slideIn 0.3s ease; }
+
+        .comment-input-container { border-top: 1px solid var(--border-color); padding: 12px; display: flex; gap: 10px; }
+        .comment-input { flex: 1; border: none; outline: none; font-size: 14px; }
+        .post-btn { color: var(--insta-blue); font-weight: 600; border: none; background: none; cursor: pointer; opacity: 0.3; }
+
+        /* --- SUPORTE CHAT --- */
+        #tech-support-btn {
+            position: fixed; bottom: 20px; right: 20px;
+            background: var(--whatsapp-green); color: white;
+            width: 56px; height: 56px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; cursor: pointer; z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: 0.3s;
+        }
+        #tech-support-btn:hover { transform: scale(1.1); }
+
+        #chat-window {
+            position: fixed; bottom: 90px; right: 20px;
+            width: 320px; height: 450px; background: white;
+            border-radius: 15px; display: none; flex-direction: column;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.25); z-index: 1001; overflow: hidden;
+            animation: slideIn 0.3s ease;
+        }
+        .chat-header { background: #075e54; color: white; padding: 15px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .chat-messages { flex: 1; padding: 15px; background: #e5ddd5; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .chat-bubble { padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; max-width: 85%; position: relative; }
+        .received { background: white; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .sent { background: #dcf8c6; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .chat-footer { padding: 10px; display: flex; background: #f0f0f0; gap: 10px; }
+        .chat-footer input { flex: 1; border: none; padding: 10px 15px; border-radius: 20px; outline: none; }
+        .typing { font-size: 11px; color: #666; margin-left: 5px; display: none; }
+    </style>
+</head>
+<body>
+
+<a href="#" class="back-home" onclick="goBackHome(event)">
+    <i class="fa-solid fa-arrow-left"></i>
+    <span>Voltar</span>
+</a>
+
+<nav>
+    <div class="nav-container">
+        <div class="logo">Instagram</div>
+    </div>
+</nav>
+
+<main>
+    <article class="post">
+        <div class="post-header">
+            <div class="avatar"><div class="avatar-inner"></div></div>
+            <span class="username">TechPoint_Oficial</span>
+        </div>
+
+        <div class="post-img-container" ondblclick="handleLike()">
+            <img src="https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=600&q=80" class="post-img">
+        </div>
+
+        <div class="post-actions">
+            <i class="fa-regular fa-heart" id="heart-icon" onclick="handleLike()"></i>
+            <i class="fa-regular fa-comment" onclick="document.getElementById('com-input').focus()"></i>
+            <i class="fa-regular fa-paper-plane"></i>
+        </div>
+
+        <div class="likes-count"><span id="count">1.240</span> curtidas</div>
+
+        <div class="caption-container">
+            <b>TechPoint_Oficial</b> Nova remessa de processadores chegou! 🚀 
+            <span class="critica-tag">#Hardware #TechPoint #Setup</span>
+            <div style="margin-top:10px;"><b>Lucas_Felipe</b> A arquitetura desse modelo é insana!</div>
+        </div>
+
+        <div id="comments" class="comments-list">
+            </div>
+
+        <div class="comment-input-container">
+            <input type="text" id="com-input" class="comment-input" placeholder="Adicione um comentário..." oninput="togglePostBtn()">
+            <button class="post-btn" id="post-btn" onclick="addComment()" disabled>Publicar</button>
+        </div>
+    </article>
+</main>
+
+<div id="tech-support-btn" onclick="toggleChat()">
+    <i class="fa-solid fa-comment-dots"></i>
+</div>
+
+<div id="chat-window">
+    <div class="chat-header">
+        <i class="fa-solid fa-circle-user"></i>
+        <span>Suporte TechPoint</span>
+    </div>
+    <div class="chat-messages" id="chatMsgs">
+        <div class="chat-bubble received">Olá! Sou o assistente da TechPoint. Como posso te ajudar com seu setup hoje?</div>
+    </div>
+    <div id="isTyping" class="typing">Atendente está digitando...</div>
+    <div class="chat-footer">
+        <input type="text" id="chatInput" placeholder="Digite sua dúvida...">
+        <button onclick="sendSupportMsg()" style="border:none; background:none; color:#075e54; cursor:pointer; font-size:18px;">
+            <i class="fa-solid fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    // --- NAVEGAÇÃO ---
+    function goBackHome(e) {
+        e.preventDefault();
+        document.body.classList.add('page-exit');
+        setTimeout(() => { window.location.href = 'index.html'; }, 500);
+    }
+
+    // --- LÓGICA DO POST ---
+    let liked = false;
+    let baseLikes = 1240;
+
+    function handleLike() {
+        const icon = document.getElementById('heart-icon');
+        const count = document.getElementById('count');
+        liked = !liked;
+        icon.className = liked ? 'fa-solid fa-heart liked' : 'fa-regular fa-heart';
+        count.innerText = (liked ? baseLikes + 1 : baseLikes).toLocaleString('pt-BR');
+    }
+
+    function togglePostBtn() {
+        const input = document.getElementById('com-input');
+        const btn = document.getElementById('post-btn');
+        btn.disabled = input.value.trim() === "";
+        btn.style.opacity = btn.disabled ? "0.3" : "1";
+    }
+
+    function addComment() {
+        const input = document.getElementById('com-input');
+        if(!input.value.trim()) return;
+        
+        const list = document.getElementById('comments');
+        const div = document.createElement('div');
+        div.className = 'comment-item';
+        div.innerHTML = `<b>Você</b> ${input.value}`;
+        list.prepend(div);
+        input.value = "";
+        togglePostBtn();
+    }
+
+    // Permitir Enter no Comentário
+    document.getElementById('com-input').addEventListener('keypress', (e) => {
+        if(e.key === 'Enter') addComment();
+    });
+
+    // --- SUPORTE INTELIGENTE ---
+    function toggleChat() {
+        const chat = document.getElementById('chat-window');
+        chat.style.display = (chat.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    async function sendSupportMsg() {
+        const input = document.getElementById('chatInput');
+        const box = document.getElementById('chatMsgs');
+        const typing = document.getElementById('isTyping');
+        const text = input.value.trim();
+
+        if (text !== "") {
+            // Mensagem do Usuário
+            const msg = document.createElement('div');
+            msg.className = 'chat-bubble sent';
+            msg.innerText = text;
+            box.appendChild(msg);
+            input.value = "";
+            box.scrollTop = box.scrollHeight;
+
+            // Lógica de Resposta
+            typing.style.display = "block";
+            await new Promise(r => setTimeout(r, 1500)); // Espera 1.5s
+            typing.style.display = "none";
+
+            const reply = document.createElement('div');
+            reply.className = 'chat-bubble received';
+            reply.innerText = getBotResponse(text.toLowerCase());
+            box.appendChild(reply);
+            box.scrollTop = box.scrollHeight;
+        }
+    }
+
+    function getBotResponse(input) {
+        if(input.includes("preço") || input.includes("quanto")) return "Nossos preços variam conforme o modelo. Você busca Intel ou AMD?";
+        if(input.includes("problema") || input.includes("erro")) return "Poxa, sinto muito. Qual o código de erro que aparece na sua tela?";
+        if(input.includes("entrega") || input.includes("prazo")) return "Entregamos em todo o Brasil em até 5 dias úteis para hardware em estoque.";
+        return "Interessante! Me conte mais detalhes para que eu possa te ajudar da melhor forma.";
+    }
+
+    // Permitir Enter no Chat
+    document.getElementById('chatInput').addEventListener('keypress', (e) => {
+        if(e.key === 'Enter') sendSupportMsg();
+    });
+</script>
+
+</body>
+</html>

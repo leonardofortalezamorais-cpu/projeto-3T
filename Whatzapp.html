@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZapClone IA v2.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #f0f2f5;
+            --bg-sidebar: #ffffff;
+            --whatsapp-green: #00a884;
+            --msg-sent: #d9fdd3;
+            --msg-received: #ffffff;
+            --header-bg: #f0f2f5;
+            --border: #d1d7db;
+            --text-main: #111b21;
+            --text-secondary: #667781;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #111b21; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+
+        /* Botão Voltar */
+        .back-btn {
+            position: fixed; top: 15px; left: 15px; z-index: 1000;
+            text-decoration: none; color: white; background: rgba(255,255,255,0.1);
+            padding: 8px 16px; border-radius: 20px; font-size: 14px;
+            backdrop-filter: blur(5px); transition: 0.3s; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .back-btn:hover { background: var(--whatsapp-green); transform: translateX(-3px); }
+
+        .app { display: flex; width: 98vw; height: 95vh; background: var(--bg-main); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+        /* Sidebar */
+        .sidebar { width: 350px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+        .sidebar-header { background: var(--header-bg); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: #ccc; }
+        
+        .chat-list { flex: 1; overflow-y: auto; }
+        .chat { display: flex; padding: 12px; cursor: pointer; border-bottom: 1px solid #f0f2f5; transition: 0.2s; position: relative; }
+        .chat:hover { background: #f5f6f6; }
+        .chat.active { background: #ebebeb; }
+        
+        .avatar { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; background-size: cover; background-position: center; }
+        .tech-img { background-image: url('https://cdn-icons-png.flaticon.com/512/2940/2940651.png'); background-color: #00a884; }
+        .mae-img { background-image: url('https://cdn-icons-png.flaticon.com/512/3462/3462203.png'); background-color: #ffbd59; }
+        .bola-img { background-image: url('https://cdn-icons-png.flaticon.com/512/33/33736.png'); background-color: #34b7f1; }
+
+        .chat-info { margin-left: 15px; flex: 1; overflow: hidden; }
+        .chat-info h4 { font-size: 16px; color: var(--text-main); font-weight: 400; display: flex; justify-content: space-between; }
+        .chat-info p { font-size: 13px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+        .chat-time { font-size: 12px; color: #8696a0; }
+
+        /* Main Chat Area */
+        .chat-area { flex: 1; display: flex; flex-direction: column; background: #efeae2 url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); position: relative; }
+        .chat-header { background: var(--header-bg); padding: 10px 16px; display: flex; align-items: center; gap: 12px; border-left: 1px solid var(--border); }
+        .status { font-size: 12px; color: var(--text-secondary); display: block; }
+        .online-dot { color: var(--whatsapp-green); font-weight: bold; }
+
+        .messages { flex: 1; padding: 20px 5%; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; scroll-behavior: smooth; }
+        .message { padding: 6px 10px; border-radius: 8px; font-size: 14px; max-width: 70%; position: relative; box-shadow: 0 1px 1px rgba(0,0,0,0.1); line-height: 1.4; }
+        .sent { align-self: flex-end; background: var(--msg-sent); border-top-right-radius: 0; }
+        .received { align-self: flex-start; background: var(--msg-received); border-top-left-radius: 0; }
+        .time { font-size: 11px; color: #667781; float: right; margin: 4px 0 0 8px; }
+
+        /* Footer Input */
+        .input-area { background: #f0f2f5; padding: 10px 15px; display: flex; align-items: center; gap: 10px; }
+        .input-area input { flex: 1; border: none; padding: 10px 15px; border-radius: 8px; outline: none; font-size: 15px; }
+        .send-btn { background: none; border: none; cursor: pointer; color: #54656f; font-size: 20px; transition: 0.2s; }
+        .send-btn:hover { color: var(--whatsapp-green); transform: scale(1.1); }
+    </style>
+</head>
+<body>
+
+<a href="index.html" class="back-btn">← Voltar</a>
+
+<div class="app">
+    <aside class="sidebar">
+        <header class="sidebar-header">
+            <div class="user-avatar" style="background: #dfe5e7 url('https://i.pravatar.cc/100') center/cover;"></div>
+            <div style="font-size: 18px; color: #54656f;"><i class="fa-solid fa-circle-notch"></i> &nbsp; <i class="fa-solid fa-message"></i> &nbsp; <i class="fa-solid fa-ellipsis-vertical"></i></div>
+        </header>
+        
+        <div class="chat-list" id="chatList">
+            </div>
+    </aside>
+
+    <main class="chat-area">
+        <header class="chat-header">
+            <div id="header-avatar" class="avatar"></div>
+            <div>
+                <h4 id="header-name">Selecione um contato</h4>
+                <span id="header-status" class="status">visto por último hoje às 10:00</span>
+            </div>
+        </header>
+
+        <div class="messages" id="messages">
+            <div style="text-align: center; color: #667781; font-size: 13px; margin-top: 50px;">
+                Criptografia de ponta a ponta. Ninguém fora desta conversa pode ler suas mensagens.
+            </div>
+        </div>
+
+        <footer class="input-area">
+            <i class="fa-regular fa-face-smile" style="font-size: 22px; color: #54656f; cursor: pointer;"></i>
+            <i class="fa-solid fa-plus" style="font-size: 20px; color: #54656f; cursor: pointer;"></i>
+            <input type="text" id="msgInput" placeholder="Digite uma mensagem" autocomplete="off">
+            <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+        </footer>
+    </main>
+</div>
+
+<script>
+    const db = {
+        tech: {
+            name: "Assistência Tech Solution 🛠️",
+            avatar: "tech-img",
+            msgs: [
+                { type: 'received', text: 'Bom dia! Seu PC passou nos testes de estresse.', time: '09:00' },
+                { type: 'received', text: 'Tudo pronto para a retirada.', time: '09:02' }
+            ]
+        },
+        mae: {
+            name: "Mãe ❤️",
+            avatar: "mae-img",
+            msgs: [
+                { type: 'received', text: 'Oi filho, comprou o pão?', time: '08:30' },
+                { type: 'received', text: 'Não esquece de passar aqui mais tarde!', time: '08:31' }
+            ]
+        },
+        futebol: {
+            name: "Futebol de Quarta ⚽",
+            avatar: "bola-img",
+            msgs: [
+                { type: 'received', text: 'Roger: Confirmado para hoje?', time: '10:00' },
+                { type: 'received', text: 'Zeca: Se chover eu não vou hein kkk', time: '10:05' }
+            ]
+        }
+    };
+
+    let currentChatId = 'tech';
+
+    function init() {
+        renderChatList();
+        switchChat('tech');
+    }
+
+    function renderChatList() {
+        const list = document.getElementById('chatList');
+        list.innerHTML = '';
+        Object.keys(db).forEach(key => {
+            const chat = db[key];
+            const lastMsg = chat.msgs[chat.msgs.length - 1].text;
+            const time = chat.msgs[chat.msgs.length - 1].time;
+            
+            list.innerHTML += `
+                <div class="chat ${key === currentChatId ? 'active' : ''}" onclick="switchChat('${key}')">
+                    <div class="avatar ${chat.avatar}"></div>
+                    <div class="chat-info">
+                        <h4>${chat.name} <span class="chat-time">${time}</span></h4>
+                        <p>${lastMsg}</p>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function switchChat(id) {
+        currentChatId = id;
+        document.getElementById('header-name').innerText = db[id].name;
+        document.getElementById('header-avatar').className = `avatar ${db[id].avatar}`;
+        document.getElementById('header-status').innerHTML = '<span class="online-dot">●</span> online';
+        
+        renderMessages();
+        renderChatList();
+    }
+
+    function renderMessages() {
+        const box = document.getElementById('messages');
+        box.innerHTML = '';
+        db[currentChatId].msgs.forEach(m => {
+            box.innerHTML += `
+                <div class="message ${m.type}">
+                    ${m.text} <span class="time">${m.time}</span>
+                </div>
+            `;
+        });
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('msgInput');
+        const val = input.value.trim();
+        if (!val) return;
+
+        const now = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        db[currentChatId].msgs.push({ type: 'sent', text: val, time: now });
+        
+        input.value = '';
+        renderMessages();
+        renderChatList();
+        handleAI(val);
+    }
+
+    function handleAI(userText) {
+        const status = document.getElementById('header-status');
+        const originalStatus = status.innerHTML;
+
+        setTimeout(() => {
+            status.innerText = 'digitando...';
+            
+            setTimeout(() => {
+                status.innerHTML = originalStatus;
+                let reply = "Pode deixar!";
+                const msg = userText.toLowerCase();
+
+                if (currentChatId === 'tech') {
+                    if (msg.includes("valor") || msg.includes("preço")) reply = "O serviço ficou em R$ 250,00.";
+                    else if (msg.includes("horário")) reply = "Fechamos às 19:00 hoje.";
+                    else reply = "Perfeito, vou deixar o recibo pronto aqui.";
+                } 
+                else if (currentChatId === 'mae') {
+                    if (msg.includes("oi") || msg.includes("mãe")) reply = "Oi meu anjo, tudo bem? Já comeu?";
+                    else if (msg.includes("pão")) reply = "Traga o integral se tiver!";
+                    else reply = "Te amo! Beijos.";
+                }
+                else if (currentChatId === 'futebol') {
+                    reply = "Roger: Bora galera, falta só 2 pra fechar o time!";
+                }
+
+                const now = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                db[currentChatId].msgs.push({ type: 'received', text: reply, time: now });
+                renderMessages();
+                renderChatList();
+            }, 1800);
+        }, 600);
+    }
+
+    init();
+    document.getElementById('msgInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); });
+</script>
+
+</body>
+</html>

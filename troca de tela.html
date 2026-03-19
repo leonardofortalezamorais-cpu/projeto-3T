@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechScreen AI - Orçamentos Online</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-body: #0f172a; 
+            --bg-chat: #ffffff;
+            --bot-msg: #f1f5f9;
+            --user-msg: #2563eb;
+            --text-main: #1e293b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            background-color: var(--bg-body); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            padding: 10px;
+        }
+
+        #chat-container { 
+            width: 100%; 
+            max-width: 450px; 
+            height: 90vh; 
+            background: var(--bg-chat); 
+            border-radius: 24px; 
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden;
+        }
+
+        /* Header com Botão Voltar */
+        .chat-header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-back:hover { background: rgba(255,255,255,0.3); }
+
+        #chat-window { 
+            flex: 1; 
+            padding: 20px; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+            background: #fcfcfc;
+        }
+
+        /* Estilo das Mensagens */
+        .message { 
+            padding: 12px 16px; 
+            border-radius: 18px; 
+            max-width: 85%; 
+            font-size: 14px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .bot { background: var(--bot-msg); color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 4px; }
+        .user { background: var(--user-msg); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+        .typing { 
+            font-size: 12px; 
+            color: #64748b; 
+            margin: 0 20px 10px; 
+            display: none; 
+        }
+
+        /* Área de Input */
+        #input-area { 
+            display: flex; 
+            padding: 15px; 
+            background: #fff; 
+            border-top: 1px solid #f1f5f9;
+            gap: 10px;
+        }
+
+        input { 
+            flex: 1; 
+            padding: 12px; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 12px; 
+            outline: none; 
+            font-size: 14px;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        .btn-send { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 0 20px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: 600;
+        }
+
+        /* Tabela de Preços Interna */
+        .price-list { margin-top: 10px; width: 100%; }
+        .price-item { 
+            background: white; 
+            margin: 5px 0; 
+            padding: 10px; 
+            border-radius: 10px; 
+            display: flex; 
+            justify-content: space-between;
+            border: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <div class="chat-header">
+        <a href="index.html" class="btn-back">← Voltar</a>
+        <span>TechScreen Support</span>
+        <div style="width: 65px;"></div> </div>
+
+    <div id="chat-window"></div>
+
+    <div id="typing-indicator" class="typing">Digitando...</div>
+
+    <div id="input-area">
+        <input type="text" id="user-input" placeholder="Pergunte o preço da tela..." autocomplete="off">
+        <button class="btn-send" onclick="sendMessage()">Enviar</button>
+    </div>
+</div>
+
+<script>
+    const chatWindow = document.getElementById('chat-window');
+    const userInput = document.getElementById('user-input');
+    const typingIndicator = document.getElementById('typing-indicator');
+
+    const tabelaPrecos = `
+        <b>Confira os valores aproximados:</b>
+        <div class="price-list">
+            <div class="price-item"><span>📱 Linha Econômica</span> <b>R$ 180</b></div>
+            <div class="price-item"><span>📱 OLED/Original</span> <b>R$ 380</b></div>
+            <div class="price-item"><span>🍎 Linha iPhone</span> <b>R$ 550+</b></div>
+            <div class="price-item"><span>💎 Premium (Curvas)</span> <b>R$ 950+</b></div>
+        </div>
+        <small style="color: #64748b; display: block; margin-top: 5px;">*Sujeito a análise do modelo técnico.</small>
+    `;
+
+    function addMessage(text, sender) {
+        const div = document.createElement('div');
+        div.classList.add('message', sender);
+        div.innerHTML = text;
+        chatWindow.appendChild(div);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        addMessage(text, 'user');
+        userInput.value = "";
+        
+        typingIndicator.style.display = "block";
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        setTimeout(() => {
+            typingIndicator.style.display = "none";
+            const msgLow = text.toLowerCase();
+
+            if (msgLow.match(/(preço|valor|quanto|custo|tela|consertar)/)) {
+                addMessage("Com certeza! Aqui estão nossos valores base para reparos de tela hoje:", 'bot');
+                setTimeout(() => addMessage(tabelaPrecos, 'bot'), 400);
+            } else if (msgLow.match(/(oi|olá|bom dia|boa tarde|boa noite)/)) {
+                addMessage("Olá! Sou o assistente da TechScreen. Como posso te ajudar com seu smartphone?", 'bot');
+            } else {
+                addMessage("Não entendi muito bem. Se quiser saber <b>preços</b>, tente digitar 'valor da tela'. Se preferir, posso te transferir para um atendente humano.", 'bot');
+            }
+        }, 1200);
+    }
+
+    // Inicialização
+    window.onload = () => {
+        addMessage("Olá! 👋 Seja bem-vindo à TechScreen. Precisa de um orçamento para troca de tela hoje?", 'bot');
+    };
+
+    // Atalho tecla Enter
+    userInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMessage(); });
+</script>
+
+</body>
+</html>
